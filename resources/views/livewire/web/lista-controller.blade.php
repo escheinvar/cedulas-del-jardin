@@ -188,7 +188,7 @@
                                                 <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
                                                     <div class="row">
                                                         @foreach($chunk as $img)
-                                                            <a href="{{ $img->lstimg_img }}" target="_blank">
+                                                            <a href="{{ $img->lstimg_img }}">
                                                                 <img src="{{ $img->lstimg_img }}" style="max-width:100%; max-height: 200px;border-radius:5px; @if($l->lst_act=='0') opacity:0.4; @endif">
                                                             </a>
                                                         @endforeach

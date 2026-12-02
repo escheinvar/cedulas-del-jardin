@@ -196,6 +196,7 @@
                 <div class="card-body">
                     <!--------------- Cabecera con Título y Estado del proyecto ------------------- -->
                     <a name="{{ $p->proy_jardin }}_{{ str_pad($p->proy_id, 4,"0", STR_PAD_LEFT) }}"></a>
+
                     <!-- ------------ Calcula el tiempo ------ -->
                     @php
                         $tiempo= new DateTime($p->estados->where('predo_act','1')->value('predo_fecha'))->diff(new DateTime(date('Y-m-d')));
@@ -206,9 +207,12 @@
                             {{ $p->proy_jardin }}_{{ str_pad($p->proy_id, 4,"0", STR_PAD_LEFT) }}:
                             {{ $p->proy_titulo }}
                             <!-- Detecta si no hay rol de autor -->
-                            @if( ($p->autor1 AND $autores->where('rol_usrid',$p->autor1->id)->count() < '1') OR ($p->autor2 AND $autores->where('rol_usrid',$p->autor2->id)->count() < '1') OR ($p->autor3 AND $autores->where('rol_usrid',$p->autor3->id)->count() < '1'))
+                            @if( ($p->autor1  AND $autores->where('rol_usrid',$p->autor1->id)->count() < '1') OR ($p->autor2 AND $autores->where('rol_usrid',$p->autor2->id)->count() < '1') OR ($p->autor3 AND $autores->where('rol_usrid',$p->autor3->id)->count() < '1'))
                                 <error><b>No rol autor</b></error>
                             @endif
+
+                            {{-- <button wire:click="AbrirModalProyecto('{{ $p->proy_id }}')" class="btn btn-sm btn-primary bi bi-arrow-up-right-circle-fill"> Acción</button> --}}
+
                             <!-- Indica si ya pasaron más de 15 días -->
                             @if($tiempo)
                                 @if($tiempo->days >= '20')
@@ -219,7 +223,7 @@
                         </h5>
 
                         <div style="float:right;">
-                            <b>Estado:</b> {{ $p->estados->where('predo_act','1')->value('predo_edo') }} {{ $p->estados->where('predo_act','1')->value('predo_estado') }}
+                            <b>Estado:</b> <span style="@if($p->estados->where('predo_act','1')->value('predo_edo')=='0.3')color:#CD7B34;font-weight:bold; @endif">{{ $p->estados->where('predo_act','1')->value('predo_estado') }}</span> <sup>{{ $p->estados->where('predo_act','1')->value('predo_edo') }}</sup>
                             &nbsp; <i id="saleicon_proyecto{{ $p->proy_id }}" class="bi bi-arrow-down-circle-fill"></i>
                             @if($p->proy_act=='0')<error><b>ARCHIVADO</b></error>@endif
                         </div>
@@ -230,21 +234,24 @@
                         <div class="row">
                             <!-- Autores de correspondencia -->
                             <div class="col-12 col-md-4">
-                                <b>Autor correspondencia:</b> {{ $p->autor1->usrname ?? '--' }} @if($autores->where('rol_usrid',$p->autor1->id)->count() < '1')<error>**</error>@endif
+                                <b>Autor(es) de correspondencia:</b><br>
+                                {{ $p->autor1->usrname ?? '--' }} @if($autores->where('rol_usrid',$p->autor1->id)->count() < '1')<error>*</error>@endif
                                 @if($p->autor2)
                                     | {{ $p->autor2->usrname ?? '' }}
-                                    @if($autores->where('rol_usrid',$p->autor2->id)->count() < '1')<error>**</error>@endif
+                                    @if($autores->where('rol_usrid',$p->autor2->id)->count() < '1')@endif
                                 @endif
                                 @if($p->autor3)
                                     | {{ $p->autor3->usrname ?? '' }}
-                                    @if($autores->where('rol_usrid',$p->autor3->id)->count() < '1')<error>**</error>@endif
+                                    @if($autores->where('rol_usrid',$p->autor3->id)->count() < '1')@endif
                                 @endif
                             </div>
-                            <div class="col-12  col-md-4">
-                                <b>Administrador:</b> {{ $p->admin->usrname ?? '--' }}
-                            </div>
+                            {{-- <div class="col-12  col-md-4">
+                                <b>Administrador:</b><br>
+                                {{ $p->admin->usrname ?? '--' }}
+                            </div> --}}
                             <div class="col-12 col-md-4">
-                                <b>Editor:</b> {{ $p->editor->usrname ?? '--' }}
+                                <b>Editor:</b><br>
+                                {{ $p->editor->usrname ?? '- Sin asignar -' }}
                             </div>
                         </div>
                         <!-- muestra archivos pasados -->
@@ -259,7 +266,10 @@
                             @endif
                             @if($p->estados->where('predo_act','1')->value('predo_edo') >= 0.2)
                                 <div>
-                                    <b>Comentarios:</b> <span style="font-size: 100%;">{{ $e->predo_comentario }}</span>
+                                    <b>Comentarios:</b>
+                                    <span style="font-size: 100%;padding:5px;" class="@if($p->estados->where('predo_act','1')->value('predo_edo') == 0.3)error @endif">
+                                        {{ $e->predo_comentario }}
+                                    </span>
                                 </div>
                                 <!-- Muestra archivo previos -->
                                 <br><b>Archivos recibidos:</b>

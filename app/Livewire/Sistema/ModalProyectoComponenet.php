@@ -34,6 +34,7 @@ class ModalProyectoComponenet extends Component
     public $cancha; ##### Nombre del rol activo en cada estado
     public $titulo,$jardin,$tituloId; ##### Datos del proyecto
     public $edit; #### permisos por rol
+    public $SoyAutor, $SoyEditor; ##### flag 0,1 soy autor;soy editor
     public $proyEdo; ##### guarda renglón de proy_estado de próximo estado
     public $proyArchs; #### guarda todos los renglones de archivos de próximo estado
     public $ArchFormato,$ArchSol,$ArchPpal,$ArchMaterial,$NvoComents,$ArchRevision; ### formulario
@@ -58,17 +59,35 @@ class ModalProyectoComponenet extends Component
         $this->NuevoEditor ='';
         $this->VerCambioJardin='0';
         $this->NuevoJardin='';
+        $this->SoyAutor='0';
+        $this->SoyEditor='0';
     }
+
+
 
     #[On('AbreModalProyecto')]
     public function MontandoElModal($data){
+        ##### Limpia previos
+        $this->LimpiarModal();
+
         ##### Carga el id desde componente que dispara
         $this->proyId=$data['proyId'];
 
-        ##### Si tiene id, carga los datos del proyeto
-        if($this->proyId > '0'){
-            ##### Carga datos del proyecto y todos sus estados y archivos
-            $this->proy=proy_proyectos::where('proy_id',$this->proyId)
+        $this->VerCambioJardin='0';
+        $this->NuevoJardin='';
+        $this->SoyAutor='0';
+        $this->SoyEditor='0';
+        if($this->proyId > 0){
+            $this->recargarModal();
+        }else{
+            $this->proy=collect();
+        }
+    }
+
+    #[On('RecargaModalDeProyecto')]
+    public function recargarModal(){
+        ##### recarga
+        $this->proy=proy_proyectos::where('proy_id',$this->proyId)
                 ->with('estados')
                 ->with('archivos')
                 ->with('autor1')
@@ -77,12 +96,7 @@ class ModalProyectoComponenet extends Component
                 ->with('editor')
                 ->with('admin')
                 ->first();
-            #### Carga título en texto
-            $this->tituloId=$this->proy->proy_jardin.'_'.str_pad($this->proy->proy_id, 4,"0",STR_PAD_LEFT);
-        }
-        $this->VerCambioJardin='0';
-        $this->NuevoJardin='';
-        #dd($this->proy);
+        #$this->dispatch('RecibeVariablesDeModalProyectoUsuario');
     }
 
     public function LimpiarModal(){
@@ -105,6 +119,9 @@ class ModalProyectoComponenet extends Component
         $this->validate([
             'titulo'=>'required',
             'jardin'=>'required',
+        ],[
+            'titulo'=>'Debes escribir un título',
+            'jardin'=>'Debes seleccionar un jardín',
         ]);
         ##### Verifica que no exista
         $busca=proy_proyectos::where('proy_titulo',$this->titulo)
@@ -197,80 +214,7 @@ class ModalProyectoComponenet extends Component
                 ->where('rol_act','1')
                 ->where('rol_del','0')
                 ->count();
-            // if($rolDeAutor < '1'){
-            //     ##### Si el creador no cuenta con el rol de autor, envía aviso al admin.
-            //     $asunto='Creación de proyecto SIN ROL DE AUTOR';
-            //     $mensaje='El usuario <b style="color:red;"><u>SIN ROL DE AUTOR</u></b> "'.Auth::user()->usrname.'",'.
-            //         ' id "'.Auth::user()->id.'",'.
-            //         ' y correo "'.Auth::user()->email.'"'.
-            //         ' generó un nuevo proyecto en Las Cédulas del Jardín: <b>'.$this->tituloId.': '.$this->proy->proy_titulo.'</b>'.
-            //         ' pero no cuenta con el rol de autor en el jardín solicitado.<br>'.
-            //         ' No va a poder enviarte su proyecto hasta que le des el rol de <b>autor</b><br>'.
-            //         ' Haz clic aquí para <a href="'.url('/home').'#'.$this->tituloId.'">ver el proyecto</a>'.
-            //         ' y aquí para <a href="'.url('/admin_usuarios').'">otorgar el rol</a>.';
 
-            //     ##### Envía correos a administradores de creación
-            //     foreach($admins as $a){
-            //         EnviaMensajeAbuzon(
-            //             $a,  #'to'=>$a,         ### id usr del destinatario
-            //             '0', #'from'=>'0',       ### id usr del remitente o 0 para sistema
-            //             $asunto, #'asunto'=>$asunto,     ### texto del asunto
-            //             $mensaje, #'mensaje'=> ,     ### <html> del mensaje
-            //             '', #'notas'=>'',      ### <html> de las notas
-            //             '0' #'ifReply=>'''     ### msj_id del mensaje al que se responde (o 0 para mensaje nuevo)
-            //         );
-            //     }
-            // }
-            ################################ Envía mensajes a buzón
-            // #### Detecta administrdores:
-            // $admins=UserRolesModel::where('rol_crolrol','admin')
-            //     ->where(function($q){
-            //         return $q
-            //         ->where('rol_cjarsiglas','todos')
-            //         ->orWhere('rol_cjarsiglas',$this->proy->proy_jardin);
-            //     })
-            //     ->where('rol_act','1')
-            //     ->where('rol_del','0')
-            //     ->select('rol_usrid')
-            //     ->distinct('rol_usrid')
-            //     ->pluck('rol_usrid')
-            //     ->toArray();
-
-            // ###### Detecta si el usuario solicitante tiene rol de autor:
-            // $rolDeAutor=UserRolesModel::where('rol_crolrol','autor')
-            //     ->where(function($q){
-            //             return $q
-            //             ->where('rol_cjarsiglas','todos')
-            //             ->orWhere('rol_cjarsiglas',$this->proy->proy_jardin);
-            //         })
-            //     ->where('rol_usrid',Auth::user()->id)
-            //     ->where('rol_act','1')
-            //     ->where('rol_del','0')
-            //     ->count();
-
-            // ##### Si el creador no cuenta con el rol de autor, envía aviso al admin.
-            // $asunto='Creación de proyecto SIN ROL DE AUTOR';
-            // $mensaje='El usuario <b style="color:red;"><u>SIN ROL DE AUTOR</u></b> "'.Auth::user()->usrname.'",'.
-            //     ' id "'.Auth::user()->id.'",'.
-            //     ' y correo "'.Auth::user()->email.'"'.
-            //     ' generó un nuevo proyecto en Las Cédulas del Jardín: <b>'.$this->tituloId.': '.$this->proy->proy_titulo.'</b>'.
-            //     ' pero no cuenta con el rol de autor en el jardín solicitado.<br>'.
-            //     ' No va a poder enviarte su proyecto hasta que le des el rol de <b>autor</b><br>'.
-            //     ' Haz clic aquí para <a href="'.url('/home').'#'.$this->tituloId.'">ver el proyecto</a>'.
-            //     ' y aquí para <a href="'.url('/admin_usuarios').'">otorgar el rol</a>.';
-
-
-            // ##### Envía correos a administradores de creación
-            // foreach($admins as $a){
-            //     EnviaMensajeAbuzon(
-            //         $a,  #'to'=>$a,         ### id usr del destinatario
-            //         '0', #'from'=>'0',       ### id usr del remitente o 0 para sistema
-            //         $asunto, #'asunto'=>$asunto,     ### texto del asunto
-            //         $mensaje, #'mensaje'=> ,     ### <html> del mensaje
-            //         '', #'notas'=>'',      ### <html> de las notas
-            //         '0' #'ifReply=>'''     ### msj_id del mensaje al que se responde (o 0 para mensaje nuevo)
-            //     );
-            // }
 
             ##### Si el creador no cuenta con el rol de autor, envía aviso al admin.
             $asunto='Creación de proyecto SIN ROL DE AUTOR';
@@ -295,11 +239,24 @@ class ModalProyectoComponenet extends Component
                 );
             }
         }
-
-        ############ Limpia modal
-        #$this->LimpiarModal();
     }
 
+    ##### Se ejecuta cuando se cambia ArchFormato
+    public function UpdatedArchFormato(){
+        $this->SubirArchivo('Formato');
+    }
+    public function UpdatedArchSol(){
+        $this->SubirArchivo('Solicitud');
+    }
+    public function UpdatedArchPpal(){
+        $this->SubirArchivo('Principal');
+    }
+    public function UpdatedArchMaterial(){
+        $this->SubirArchivo('Material');
+    }
+    public function UpdatedArchRevision(){
+        $this->SubirArchivo('Revision');
+    }
     public function SubirArchivo($tipo){
         ###### Guarda ruta de archivos
         $ruta='/proyectos/'.$this->tituloId.'/';
@@ -342,7 +299,7 @@ class ModalProyectoComponenet extends Component
             'prmat_usr'=>Auth::user()->id,
             'prmat_comentario'=>null,
         ]);
-
+        $this->reset(['ArchFormato','ArchSol','ArchPpal','ArchMaterial']);
     }
 
     public function EliminarArchivo($id){
@@ -377,6 +334,9 @@ class ModalProyectoComponenet extends Component
             $texto='En revisión por administrador';
             $ProxRol='admin';
         }elseif($NvoEdo=='0.3'){
+            $this->validate([
+                'NvoComents'=>'required',
+            ],['NvoComents'=>'Debes indicar la razón del rechazo en comentarios']);
             $texto='Proyecto rechazado';
             $ProxRol='autor';
         }elseif($NvoEdo=='0.4'){
@@ -386,7 +346,6 @@ class ModalProyectoComponenet extends Component
             $texto='Revisión por administrador';
             $ProxRol='admin';
         }elseif($NvoEdo=='1.0'){
-            $this->validate(['NuevoEditor'=>'required']); ### Valida al editor
             $texto='Editor asignando revisores';
             $ProxRol='editor';
         }elseif($NvoEdo=='1.1'){
@@ -455,12 +414,7 @@ class ModalProyectoComponenet extends Component
                 'proy_admin'=>Auth::user()->id,
             ]);
         }
-        ##### Asigna al editor
-        if($NvoEdo=='1.0'){
-            proy_proyectos::where('proy_id',$this->proyId)->update([
-                'proy_editor'=>$this->NuevoEditor,
-            ]);
-        }
+
         #######################################################
         ################################ Envía mensajes a buzón
         #### Detecta destinatarios según paso
@@ -490,7 +444,7 @@ class ModalProyectoComponenet extends Component
                     ->toArray();
             }
         }
-        #dd($destino);
+
         if($NvoEdo == '0.2'){
             #### Si se trata de un rechazo, pon este mensaje
             $asunto='Nuevo anteproyecto '.$this->tituloId;
@@ -569,11 +523,39 @@ class ModalProyectoComponenet extends Component
     }
 
     public function BorrarAutorProyecto($proyId,$tipoAutor){
-        dd('en construcción');
-    }
+        #### cuenta num de autores para no dejar en 0
+        $aut1=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor1');
+        $aut2=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor2');
+        $aut3=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor3');
+        $aut=[];
+        if($aut1 != ''){$aut[]=$aut1;}
+        if($aut2 != ''){$aut[]=$aut2;}
+        if($aut3 != ''){$aut[]=$aut3;}
 
-    public function AgregarAutorProyecto($proyId){
-        dd('en construcción');
+        #### FLAG PARA VALIDAR que no quede sin autores
+        $borrar='0';
+        if(count($aut) > '1'){
+            $borrar='1';
+        }
+        ##### Define la columna a borrar
+        if($tipoAutor=='autor1'){
+            $var='proy_autor1';
+        }elseif($tipoAutor=='autor2'){
+            $var='proy_autor2';
+        }elseif($tipoAutor=='autor3'){
+            $var='proy_autor3';
+        }elseif($tipoAutor=='editor'){
+            $borrar='1';
+            $var='proy_editor';
+        }
+
+        if($borrar=='1'){
+            proy_proyectos::where('proy_id',$proyId)->update([
+                $var=>null,
+            ]);
+        }else{
+            $this->dispatch('AvisoExitoProyecto',msj:'No puedes eliminar a todos los autores. Debe haber cuando menos uno.');
+        }
     }
 
     public function EliminarProyecto(){
@@ -599,11 +581,9 @@ class ModalProyectoComponenet extends Component
         }else{
             $this->VerCambioJardin='1';
         }
-
     }
 
     public function CambiaJardin(){
-
         ##### Valida
         $this->validate([
             'NuevoJardin'=>'required',
@@ -619,7 +599,36 @@ class ModalProyectoComponenet extends Component
         redirect('/home');
     }
 
+
+    public function AbrirModalProyectoUsuario($proyid,$rol){
+        #####<livewire:sistema.modal-proyecto-usuario-component />
+        $datos=[
+            'proyId'=>$proyid,   ### proy_id o 0 para nuevo
+            'rol'=>$rol,
+        ];
+        $this->dispatch('AbreModalDeProyectoParaUsuario',$datos);
+        $this->dispatch('RecargaModalProyecto');
+    }
+
+
     public function render(){
+        ##### Si tiene id, carga los datos del proyeto
+        if($this->proyId > '0'){
+            ##### Carga datos del proyecto y todos sus estados y archivos
+            $this->proy=proy_proyectos::where('proy_id',$this->proyId)
+                ->with('estados')
+                ->with('archivos')
+                ->with('autor1')
+                ->with('autor2')
+                ->with('autor3')
+                ->with('editor')
+                ->with('admin')
+                ->first();
+
+            #### Carga título en texto
+            $this->tituloId=$this->proy->proy_jardin.'_'.str_pad($this->proy->proy_id, 4,"0",STR_PAD_LEFT);
+        }
+
         ##### Carga línea de estado futuro
         if($this->proyId > '0'){
             $this->proyEdo=$this->proy
@@ -680,14 +689,37 @@ class ModalProyectoComponenet extends Component
                 $this->cancha="editor";
             }
         }
-        $this->edit='0';
+
+
+
+        ##### Revisa si es autor o editor
+        if($this->proyId > '0'){
+            $aut1=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor1');
+            $aut2=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor2');
+            $aut3=proy_proyectos::where('proy_id',$this->proyId)->value('proy_autor3');
+            $aut=[];
+            if($aut1 != ''){$aut[]=$aut1;}
+            if($aut2 != ''){$aut[]=$aut2;}
+            if($aut3 != ''){$aut[]=$aut3;}
+            if(in_array(Auth::user()->id, $aut)){
+                $this->SoyAutor='1';
+            }
+
+            $Editor=proy_proyectos::where('proy_id',$this->proyId)->value('proy_editor');
+            if($Editor == Auth::user()->id ){$this->SoyEditor='1';}
+        }
+
         ###### Revisa si se tiene permiso según el rol
+        $this->edit='0';
         if(in_array($this->cancha, session('rol'))){
             $this->edit='1';
         }
         if($this->proyId=='0' OR $this->proy->estados->where('predo_act','1')->value('predo_edo') <= '0.1'){
             $this->edit='1';
         }
+
+
+
 
         ###### Reenvía variables $proyectos a home (para que se actualce)
         if(session('rol')){
