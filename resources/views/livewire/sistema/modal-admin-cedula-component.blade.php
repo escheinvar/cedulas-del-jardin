@@ -168,7 +168,6 @@
                                 </div>
                                 @if($CedAutores AND $cedulaId > '0' AND $verAutor=='1')
                                     <i wire:click="AbreModalDeBuscarAutor('Autor')" class="bi bi-plus-circle-fill agregar">Nuevo</i>
-                                    {{-- <div class="form-text">(Aplica a todas las traducciones)</div> --}}
                                     <?php $cont='1';?>
                                     @foreach ($CedAutores as $a)
                                         <div class="elemento" style="font-size: 80%;">
@@ -225,15 +224,18 @@
                                     <sup style="color:#87796d">{{ $CedEditores->count() }}</sup>
                                 </div>
                                 @if($CedEditores AND $cedulaId > '0' and $verEditor=='1')
-                                    <i wire:click="AbreModalDeBuscarAutor('Editor')" class="bi bi-plus-circle-fill agregar">Nuevo</i>
-                                    {{-- <div class="form-text">(Aplica a esta cédula)</div> --}}
+                                    @if(in_array('admin',session('rol')))
+                                        <i wire:click="AbreModalDeBuscarAutor('Editor')" class="bi bi-plus-circle-fill agregar">Nuevo</i>
+                                    @endif
                                     <?php $cont='1';?>
                                     @foreach ($CedEditores as $a)
                                         <div class="elemento" style="font-size: 80%;">
                                             <sup style="color:#87796d">{{ $cont++ }}</sup>
                                             @if($a->caut_usrid > '0') <i class="bi bi-person-check"></i>@endif
                                             {{ $a->aut_name }}@if($a->aut_corresponding=='1')*@endif
-                                            <i wire:click="BorrarAutor('{{ $a->aut_id }}','Editor','{{ $a->aut_key }}')" wire:confirm="Estás por eliminar al editor de esta cédula. ¿Seguro quires continuar?"  class="bi bi-trash agregar"></i>
+                                            @if(in_array('admin',session('rol')))
+                                                <i wire:click="BorrarAutor('{{ $a->aut_id }}','Editor','{{ $a->aut_key }}')" wire:confirm="Estás por eliminar al editor de esta cédula. ¿Seguro quires continuar?"  class="bi bi-trash agregar"></i>
+                                            @endif
                                         </div>
                                     @endforeach
                                 @endif
