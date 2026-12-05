@@ -168,17 +168,18 @@ class ListaController extends Component
 
     public function render(){
         ###### Determina permisos
-        $rolListado=UserRolesModel::where('rol_usrid',Auth::user()->id)
-            ->where('rol_act','1')->where('rol_del','0')
-            ->where('rol_crolrol','listado')
-            ->where(function($q){
-                return $q
-                ->where('rol_cjarsiglas','todos')
-                ->orWhere('rol_cjarsiglas',$this->url->urlj_cjarsiglas);
-            })
-            ->get();
         $this->edit='0';
         if(session('rol')){
+            $rolListado=UserRolesModel::where('rol_usrid',Auth::user()->id)
+                ->where('rol_act','1')->where('rol_del','0')
+                ->where('rol_crolrol','listado')
+                ->where(function($q){
+                    return $q
+                    ->where('rol_cjarsiglas','todos')
+                    ->orWhere('rol_cjarsiglas',$this->url->urlj_cjarsiglas);
+                })
+                ->get();
+
             if(array_intersect(['admin'], session('rol')) ){
                 $this->edit='1';
             }elseif($rolListado->count() > 0 ){
