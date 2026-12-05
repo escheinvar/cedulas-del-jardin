@@ -330,25 +330,21 @@
                                 <div>
                                     <i wire:click="VerNoVer('verSp')" class="@if($verSp=='1')bi bi-dash-square-fill @else bi bi-plus-square-fill @endif agregar"></i>
                                     <label for="" class="form-label">Especie(s)<red></red></label>
-                                    {{-- @if($CedSp->count() =='0')
-                                        <i wire:click="AbrirModalDeBuscarEspecie('0')" class="bi bi-exclamation-octagon-fill PaClick" style="color:#CD7B34"></i>
-                                        @endif --}}
-                                        <sup style="color:#87796d">{{ $CedSp->count() }}</sup>
-                                    </div>
+                                    <sup style="color:#87796d">{{ $CedSp->count() }}</sup>
+                                </div>
                                 @if($CedSp AND $cedulaId > '0' and $verSp=='1')
                                     <i wire:click="AbrirModalDeBuscarEspecie('0')" class="bi bi-plus-circle-fill agregar">Nuevo</i>
-                                    {{-- <div class="form-text">(Aplica a todas las traducciones)</div> --}}
                                     @foreach ($CedSp as $sp)
                                         <div class="elemento" style="font-size: 80%;width:100%;">
                                             <div class="cortaTexto PaClick" id="Especie{{ $sp->sp_id }}" onclick="QuitarCortaTexto('Especie','{{ $sp->sp_id }}')" style="width:90%; display:inline-block;">
-                                                <i>{{ $sp->sp_genero }} {{ $sp->sp_especie }}
-                                                {{ $sp->sp_ssp }} </i>
+                                                <i>{{ $sp->sp_genero }} {{ $sp->sp_especie }} {{ $sp->sp_ssp }} </i>
                                                 @if($sp->sp_var !='')(variante: {{ $sp->sp_var }}) @endif
                                                 [{{ $sp->sp_familia }}]
                                                 <!-- nuevo uso -->
                                                 <i wire:click="AbrirModalDeUso('0','{{ $sp->sp_id }}')" class="bi bi-plus-circle-fill agregar">Uso</i>
                                                 <!-- borrar sp -->
-                                                &nbsp; &nbsp; &nbsp; <i wire:click="BorrarEspecieDeCedula('{{ $sp->sp_id }}')" class="bi bi-trash agregar" wire:confirm="Estás por eliminar una especie de esta cédula y de todas sus traducciones, así como sus usos asociados. ¿Quieres continuar?" >
+                                                &nbsp; &nbsp; &nbsp;
+                                                <i wire:click="BorrarEspecieDeCedula('{{ $sp->sp_id }}')" class="bi bi-trash agregar" wire:confirm="Estás por eliminar una especie de esta cédula y de todas sus traducciones, así como sus usos asociados. ¿Quieres continuar?" >
                                                     sp @if($sp->usos->count() > '0')y{{ $sp->usos->count() }} usos @endif
                                                 </i>
                                             </div>
@@ -365,8 +361,7 @@
                                     <sup style="color:#87796d">{{ $CedUsos->count() }}</sup>
                                 </div>
                                 @if($CedUsos AND $cedulaId > '0' and $verUso=='1')
-                                    {{-- <div class="form-text">(Aplica a todas las traducciones)<BR> --}}
-                                        Agregar uso desde la sección de especies</div>
+                                    Agregar uso desde la sección de especies
                                     @foreach ($CedUsos as $u)
                                         <div class="elemento" style="font-size: 80%;width:100%;">
                                             <div class="cortaTexto PaClick" id="Uso{{ $u->uso_id }}" onclick="QuitarCortaTexto('Uso','{{ $u->uso_id }}')" style="width:90%; display:inline-block;">
