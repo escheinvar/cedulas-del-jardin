@@ -171,13 +171,14 @@
                         @hasSection('MenuPrivado')
                             <ul class="navbar-nav justify-content-end flex-grow-1">
                                 @if(Auth::user())
+                                    <!-- #################### Web ###################### -->
+                                    <li class="nav-item">
+                                        <a class="nav-link @if(request()->path() == '') active @endif" href="/">
+                                            Web
+                                        </a>
+                                    </li>
                                     @if(array_intersect(['admin','editor','webmaster'],session('rol')))
-                                        <!-- #################### Web ###################### -->
-                                        <li class="nav-item">
-                                            <a class="nav-link @if(request()->path() == '') active @endif" href="/">
-                                                Web
-                                            </a>
-                                        </li>
+
 
                                         <li class="nav-item dropdown">
                                             <a class="nav-link dropdown-toggle

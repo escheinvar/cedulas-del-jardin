@@ -4,11 +4,13 @@ namespace App\Livewire\Web;
 
 use App\Models\jardin_txt;
 use App\Models\jardin_url;
+use App\Models\lista_img;
 use App\Models\lista_nombres;
 use App\Models\lista_nombresc;
 use App\Models\lista_txt;
-use App\Models\lista_img;
 use App\Models\lista;
+use App\Models\UserRolesModel;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -159,9 +161,20 @@ class ListaController extends Component
 
     public function render(){
         ###### Determina permisos
+        $rolListado=UserRolesModel::where('rol_usrid',Auth::user()->id)
+            ->where('rol_act','1')->where('rol_del','0')
+            ->where('rol_crolrol','listado')
+            ->where(function($q){
+                return $q
+                ->where('rol_cjarsiglas','todos')
+                ->orWhere('rol_cjarsiglas',$this->url->urlj_cjarsiglas);
+            })
+            ->get();
         $this->edit='0';
         if(session('rol')){
             if(array_intersect(['admin'], session('rol')) ){
+                $this->edit='1';
+            }elseif($rolListado->count() > 0 ){
                 $this->edit='1';
             }
         }
