@@ -485,6 +485,7 @@
     <br>
     <div style="text-align: left;">
         <div style="border:1px solid black; display:inline-block; margin:5px;padding:3px;font-size:80%;border-radius:5px;">
+            <button wire:click="DescargarListado('{{ $url->urlj_cjarsiglas }}')" class="btn bi bi-download PaClick"> Descargar reporte</button>
             <table>
             <tr><td>Total de elementos:</td><td> <b>{{ $lista->total() }}</b></td></tr>
             <tr><td>No. de lenguas:</td><td> {{ $estadisticas['lenguas']->count() }} ({{ implode(", ", $estadisticas['lenguas']->pluck('lstn_lencode')->toArray()) }})</td></tr>

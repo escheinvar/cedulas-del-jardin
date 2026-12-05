@@ -45,8 +45,8 @@ class lista extends Model
     }
 
     public function usos():HasMany {
-        return $this->HasMany(lista_usos::class,'lstuso_lstid','lst_id')
+        return $this->HasMany(lista_usos::class,'lsuso_lstid','lst_id')
             // ->where('lstimg_act','1')
-            ->where('lstuso_del','0');
+            ->where('lsuso_del','0');
     }
 }

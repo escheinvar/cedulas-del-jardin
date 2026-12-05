@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Web;
 
+use App\Exports\ReporteLista;
 use App\Models\jardin_txt;
 use App\Models\jardin_url;
 use App\Models\lista_img;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class ListaController extends Component
 {
@@ -157,6 +160,10 @@ class ListaController extends Component
 
     public function LimpiarBusqueda(){
         $this->lst_buscar='';
+    }
+
+    public function DescargarListado($jardin){
+        return Excel::download(new ReporteLista($jardin),'listado.csv',\Maatwebsite\Excel\Excel::CSV,['Content-Type'=>'text/csv',]);
     }
 
     public function render(){
